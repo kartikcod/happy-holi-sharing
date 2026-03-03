@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Holi Wishes - Create & Share!</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Poppins', Arial, sans-serif;
+            background: #000;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        #fallCanvas {
+            z-index: 1;
+        }
+
+        #splashCanvas {
+            z-index: 2;
+            cursor: crosshair;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 10;
+            width: 90%;
+            max-width: 420px;
+            pointer-events: none;
+        }
+
+        .wish-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 25px;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+            border: 6px solid #ff0055;
+            pointer-events: auto;
+        }
+
+        h1 {
+            color: #d30889;
+            font-size: 2rem;
+            margin: 0;
+            animation: pulse 2s infinite;
+        }
+
+        .sender-name {
+            color: #2ecc71;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .creator-box {
+            margin-top: 15px;
+            background: white;
+            padding: 15px;
+            border-radius: 20px;
+            pointer-events: auto;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        input[type="text"] {
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            width: 85%;
+            margin-bottom: 10px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .btn {
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            width: 90%;
+            margin-bottom: 10px;
+            transition: 0.3s;
+        }
+
+        .create-btn {
+            background: #ff5733;
+        }
+
+        .whatsapp-btn {
+            background: #25d366;
+            display: none;
+            text-decoration: none;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .copy-btn {
+            background: #333;
+            display: none;
+        }
+
+        /* Instagram Section */
+        .instagram-footer {
+            margin-top: 15px;
+            pointer-events: auto;
+        }
+
+        .insta-link {
+            color: #E1306C;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 8px 15px;
+            border-radius: 50px;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="fallCanvas"></canvas>
+    <canvas id="splashCanvas"></canvas>
+
+    <div class="overlay">
+        <div class="wish-card">
+            <h1>Happy Holi 🌈</h1>
+            <p>Wishing you a year full of colors and joy!</p>
+            <div>From: <span class="sender-name" id="fromName">Kartik</span></div>
+        </div>
+
+        <div class="creator-box">
+            <input type="text" id="userName" placeholder="Apna Naam Likhein">
+            <button class="btn create-btn" onclick="generateLink()">👉 Create My Wish Link</button>
+
+            <div id="shareLinkArea">
+                <a id="wpBtn" href="#" class="btn whatsapp-btn" target="_blank">
+                    <i class="fab fa-whatsapp"></i> WhatsApp par Share Karein
+                </a>
+                <button id="copyBtn" class="btn copy-btn" onclick="copyToClipboard()">📋 Copy Link</button>
+            </div>
+        </div>
+
+        <div class="instagram-footer">
+            <a href="https://instagram.com/kartikmahato.me" class="insta-link" target="_blank">
+                <i class="fab fa-instagram"></i> Follow on Instagram
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // 1. URL & Logic
+        const urlParams = new URLSearchParams(window.location.search);
+        let name = urlParams.get('name') || "Kartik";
+        document.getElementById('fromName').innerText = name;
+
+        function generateLink() {
+            const inputName = document.getElementById('userName').value;
+            if (!inputName) return alert("Fill the name field!");
+
+            const baseUrl = window.location.href.split('?')[0];
+            const finalLink = baseUrl + "?name=" + encodeURIComponent(inputName);
+            window.generatedUrl = finalLink;
+
+            // WhatsApp link setup
+            const wpText = `🌈 *${inputName}* ne aapke liye ek special Holi message bheja hai! Niche click karke dekhein 👇\n${finalLink}`;
+            document.getElementById('wpBtn').href = `https://wa.me/?text=${encodeURIComponent(wpText)}`;
+
+            document.getElementById('wpBtn').style.display = "flex";
+            document.getElementById('copyBtn').style.display = "block";
+            document.getElementById('shareLinkArea').style.display = "block";
+        }
+
+        function copyToClipboard() {
+            navigator.clipboard.writeText(window.generatedUrl).then(() => {
+                const btn = document.getElementById('copyBtn');
+                btn.innerText = "✅ Link Copied!";
+                setTimeout(() => { btn.innerText = "📋 Copy Link"; }, 2000);
+            });
+        }
+
+        // 2. Falling Colors Animation
+        const fCanvas = document.getElementById('fallCanvas');
+        const fCtx = fCanvas.getContext('2d');
+        const sCanvas = document.getElementById('splashCanvas');
+        const sCtx = sCanvas.getContext('2d');
+
+        fCanvas.width = sCanvas.width = window.innerWidth;
+        fCanvas.height = sCanvas.height = window.innerHeight;
+
+        const colors = ['#FF1493', '#00BFFF', '#32CD32', '#FFD700', '#FF4500', '#9400D3'];
+        let drops = [];
+        for (let i = 0; i < 70; i++) {
+            drops.push({
+                x: Math.random() * fCanvas.width,
+                y: Math.random() * fCanvas.height,
+                r: Math.random() * 4 + 2,
+                v: Math.random() * 2 + 1,
+                c: colors[Math.floor(Math.random() * colors.length)]
+            });
+        }
+
+        function draw() {
+            fCtx.clearRect(0, 0, fCanvas.width, fCanvas.height);
+            drops.forEach(d => {
+                fCtx.beginPath();
+                fCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+                fCtx.fillStyle = d.c;
+                fCtx.fill();
+                d.y += d.v;
+                if (d.y > fCanvas.height) d.y = -10;
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+
+        // 3. Splash Logic
+        function splash(x, y) {
+            const c = colors[Math.floor(Math.random() * colors.length)];
+            for (let i = 0; i < 8; i++) {
+                sCtx.beginPath();
+                sCtx.arc(x + (Math.random() - 0.5) * 60, y + (Math.random() - 0.5) * 60, Math.random() * 12 + 4, 0, Math.PI * 2);
+                sCtx.fillStyle = c;
+                sCtx.globalAlpha = 0.5;
+                sCtx.fill();
+            }
+        }
+        window.addEventListener('mousedown', (e) => splash(e.clientX, e.clientY));
+        window.addEventListener('touchstart', (e) => splash(e.touches[0].clientX, e.touches[0].clientY));
+    </script>
+</body>
+
+</html>
